@@ -9,6 +9,7 @@ struct SettingsView: View {
     @Environment(UpdateStore.self) private var updates
     @AppStorage(SettingsKey.checkForUpdates) private var checkForUpdates = true
     @AppStorage(SettingsKey.resolveGitHubIssues) private var resolveGitHubIssues = true
+    @AppStorage(SettingsKey.rexAgentNotes) private var rexAgentNotes = false
     @AppStorage(SettingsKey.rounding) private var roundingMinutes = RoundingOption.none.rawValue
     @AppStorage(SettingsKey.supplierName) private var supplierName = ""
     @AppStorage(SettingsKey.supplierIco) private var supplierIco = ""
@@ -67,6 +68,13 @@ struct SettingsView: View {
             Section("Poznámky") {
                 Toggle("Doplňovat názvy GitHub issue k odkazům", isOn: $resolveGitHubIssues)
                 Text("Vyžaduje přihlášené GitHub CLI (gh). Odkaz v poznámce se po uložení nahradí odkazem „GH: Název (repo#123)“.")
+                    .font(.caption).foregroundStyle(.secondary)
+                let rexInstalled = RexAgentListener.locateRex() != nil
+                Toggle("Zapisovat témata agentů z Rexu do poznámky běžícího záznamu", isOn: $rexAgentNotes)
+                    .disabled(!rexInstalled && !rexAgentNotes)
+                Text(rexInstalled
+                     ? "Když agent (např. Claude Code) v terminálu Rex začne pracovat, přidá se titulek jeho panelu jako odrážka do poznámky běžícího záznamu. Stejné téma se nepřidá dvakrát."
+                     : "Rex není nainstalovaný.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             updatesSection

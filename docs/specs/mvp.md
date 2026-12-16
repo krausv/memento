@@ -145,6 +145,8 @@ Po MVP, v tomto pořadí (každé samostatný celek s vlastními testy):
    - **Aktualizace zevnitř aplikace** (`UpdateInstaller`): stáhne `Memento.dmg` z vydání, ověří SHA-256 z GitHubu, DMG připojí jen pro čtení, zkopíruje z něj aplikaci a ověří, že je podepsaná **stejným Team ID a bundle ID** jako běžící aplikace (jinak se nic nenainstaluje), pak aplikaci na místě vymění a restartuje. Běžící časovač přežije restart (záznam je uložený hned při startu), stav Pomodora ne. Funguje jen u aplikace podepsané Developer ID a ve složce, do které jde zapisovat; ad-hoc build, aplikace spuštěná z DMG nebo vydání bez DMG jen otevře stránku vydání. Průběh je vidět v Nastavení, selhání se navíc oznámí systémovou notifikací a stránku vydání jde otevřít ručně
    - Jediné síťové spojení aplikace
 
+9. **Rex – témata agentů do poznámky** (hotovo; Nastavení › Poznámky, ve výchozím stavu vypnuto) – Memento na pozadí čte `rex events --all --json` (Rex server samo nespouští; když neběží, zkouší to znovu s prodlevou 5 s až 60 s). Když agent v panelu Rexu nahlásí přes Program Status Protocol (OSC 7501) stav `working`, nebo se mu během práce změní titulek panelu, přidá se titulek jako odrážka `• Téma` na konec poznámky **běžícího** záznamu (když nic neběží, nic se nezapíše a nic se nespouští). Z titulku se odstraní úvodní symboly (spinner), obecné titulky (`claude`, `zsh`, cesty, `uživatel@stroj:`) se přeskočí, stejné téma se nepřidá dvakrát (bez ohledu na velikost písmen). Panely bez hlášeného stavu se ignorují. Když je otevřené okno poznámky, témata se odloží a zapíšou se po jeho zavření, aby je uložení okna nepřepsalo
+
 ## Kritéria dokončení
 
 - [ ] Aplikace se sestaví z CLI bez varování a všechny testy projdou

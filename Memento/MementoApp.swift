@@ -13,6 +13,7 @@ struct MementoApp: App {
     private let pomodoro: PomodoroScheduler?
     private let pomodoroPanel: PomodoroPanelController?
     private let autoBackup: AutoBackupScheduler?
+    private let rexAgents: RexAgentListener?
 
     init() {
         // Testy běží v hostitelské aplikaci – nesmí sahat na uživatelská data ani na lištu.
@@ -41,6 +42,7 @@ struct MementoApp: App {
             pomodoro = nil
             pomodoroPanel = nil
             autoBackup = nil
+            rexAgents = nil
         } else {
             Notifications.configure()
             MainActor.assumeIsolated {
@@ -113,6 +115,15 @@ struct MementoApp: App {
                 }
             }
             autoBackup = backups
+
+            let rexListener = MainActor.assumeIsolated {
+                let listener = RexAgentListener(timer: timer, context: container.mainContext)
+                listener.isEditingNote = { [weak statusItem] in statusItem?.isEditingNote ?? false }
+                statusItem?.onNoteWindowClosed = { [weak listener] in listener?.flushPending() }
+                listener.start()
+                return listener
+            }
+            rexAgents = rexListener
         }
     }
 

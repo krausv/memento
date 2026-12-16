@@ -190,6 +190,12 @@ final class StatusItemController: NSObject {
         present(mainWindow)
     }
 
+    /// Je otevřené okno poznámky (jeho uložení přepíše celou poznámku)?
+    var isEditingNote: Bool { noteWindow?.isVisible == true }
+    /// Volá se po zavření okna poznámky.
+    var onNoteWindowClosed: (() -> Void)?
+    private var noteCloseObserver: NSObjectProtocol?
+
     func showNoteForRunningEntry() {
         if let running = timer.runningEntry { showNoteWindow(for: running) }
     }
@@ -208,6 +214,13 @@ final class StatusItemController: NSObject {
         window.level = .floating
         window.center()
         noteWindow = window
+        if let noteCloseObserver { NotificationCenter.default.removeObserver(noteCloseObserver) }
+        noteCloseObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification, object: window, queue: .main
+        ) { [weak self] _ in
+            // Až po zavření, aby isEditingNote už neplatilo.
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.onNoteWindowClosed?() } }
+        }
         present(window)
     }
 

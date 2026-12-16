@@ -13,6 +13,7 @@ enum SettingsKey {
     static let palette = "colorPalette"
     static let checkForUpdates = "checkForUpdates"
     static let resolveGitHubIssues = "resolveGitHubIssues"
+    static let rexAgentNotes = "rexAgentNotes"
 }
 
 enum AppSettings {
